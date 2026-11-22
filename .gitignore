@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+dist/
+
+# Data and generated outputs
+data/raw/
+artifacts/
+
+# Secrets and OS files
+.env
+.DS_Store
