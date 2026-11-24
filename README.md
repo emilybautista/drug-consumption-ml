@@ -18,3 +18,48 @@ Work in progress (CSC-325, Fall 2026).
 
 ## How to run
 Coming soon.
+
+
+## Project Structure
+
+Items marked *(planned)* don't exist yet; they're created during later milestones.
+
+```text
+drug-consumption-ml/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                (planned) lint + tests on every PR
+├── apps/
+│   ├── api/                      Python: FastAPI + ML package
+│   │   ├── src/
+│   │   │   └── drugml/
+│   │   │       ├── ml/
+│   │   │       │   ├── __init__.py
+│   │   │       │   ├── ingest.py
+│   │   │       │   ├── preprocess.py
+│   │   │       │   ├── train.py
+│   │   │       │   └── evaluate.py
+│   │   │       ├── __init__.py
+│   │   │       ├── main.py
+│   │   │       ├── responses.py
+│   │   │       └── service.py
+│   │   ├── tests/
+│   │   └── pyproject.toml        (planned)
+│   └── web/                      React + TypeScript
+│       ├── src/                  (planned)
+│       │   ├── api/              API client + generated types
+│       │   │   └── schema.d.ts
+│       │   ├── components/
+│       │   ├── pages/
+│       │   ├── App.tsx
+│       │   └── main.tsx
+│       └── package.json          (planned)
+├── artifacts/                    trained models + metrics (generated, git-ignored)
+├── data/
+│   └── raw/                      downloaded dataset (git-ignored)
+├── docs/
+│   ├── data-dictionary.md
+│   └── decisions.md
+├── .gitignore
+└── README.md
+```

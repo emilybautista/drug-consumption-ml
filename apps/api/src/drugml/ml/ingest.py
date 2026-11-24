@@ -1,0 +1,1 @@
+"""Download the UCI Drug Consumption dataset and save the raw data to data/raw/."""
