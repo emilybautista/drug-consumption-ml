@@ -11,8 +11,13 @@ node_modules/
 dist/
 
 # Data and generated outputs
-data/raw/
-artifacts/
+# Contents are created by running the code (ingest.py, train.py), so they aren't 
+# committed.  Ignore the contents (/*), not the folder, so the !.gitkeep exceptions
+# can keep the empty folders in the repo.
+data/raw/*
+!data/raw/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
 
 # Secrets and OS files
 .env
