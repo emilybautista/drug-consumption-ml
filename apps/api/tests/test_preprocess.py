@@ -14,6 +14,7 @@ from pathlib import Path
 from drugml.ml.ingest import load_raw
 from drugml.ml.preprocess import (
     binarize,
+    prepare,
     remove_overclaimers,
     select_features,
 )
@@ -49,3 +50,13 @@ def test_select_features_drops_id_and_ethnicity():
     assert "id" not in features.columns
     assert "ethnicity" not in features.columns
     assert "impulsive" in features.columns
+
+
+def test_prepare_returns_aligned_features_and_targets():
+    df = load_raw(FIXTURE)
+    X, Y, info = prepare(df, 2)
+
+    assert len(X) == 7
+    assert len(Y) == 7
+    assert X.index.equals(Y.index)
+    assert info["overclaimers_removed"] == 1

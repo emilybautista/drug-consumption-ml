@@ -39,6 +39,7 @@ SUBSTANCES = [
     "vsa",
 ]
 
+USER_CUTOFF = 2
 
 def remove_overclaimers(df):
     """Remove respondents who reported using the fictional Semeron drug."""
@@ -62,3 +63,15 @@ def binarize(df, cutoff):
 def select_features(df):
     """Return the selected input feature columns."""
     return df[FEATURES]
+
+
+def prepare(df, cutoff=USER_CUTOFF):
+    """Clean data and return align features, targets, and metadata."""
+    cleaned, count_removed = remove_overclaimers(df)
+
+    X = select_features(cleaned)
+    Y = binarize(cleaned, cutoff)
+
+    info = {"overclaimers_removed": count_removed}
+
+    return X, Y, info
