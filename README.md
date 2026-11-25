@@ -10,8 +10,23 @@ The dataset contains 1,885 respondents, 12 input attributes (personality measure
 
 Dataset source: https://archive.ics.uci.edu/dataset/373/drug+consumption+quantified
 
+License: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). The data was created by Elaine Fehrman, Vincent Egan and Evgeny Mirkes. We do not modify the raw files; cleaning and decoding happen in code.
+
 Citation:
 Fehrman, E., Egan, V., & Mirkes, E. (2015). Drug Consumption (Quantified) [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TC7S.
+
+Introductory paper (describes how the data was collected and quantified):
+Fehrman, E., Muhammad, A. K., Mirkes, E. M., Egan, V., & Gorban, A. N. (2017). The Five Factor Model of personality and evaluation of drug consumption risk. In *Data Science* (pp. 231-242). Springer, Cham. https://arxiv.org/abs/1506.06297
+
+What every column means: [docs/data-dictionary.md](docs/data-dictionary.md)
+
+Download the data once with:
+
+```bash
+uv run --project apps/api python ml/ingest.py
+```
+
+The files go to `data/raw/` (git-ignored). The script skips the download if they already exist, and `--force` fetches again.
 
 ## Status
 Work in progress (CSC-325, Fall 2026).
@@ -35,7 +50,6 @@ drug-consumption-ml/
 │   │   │   └── drugml/
 │   │   │       ├── ml/
 │   │   │       │   ├── __init__.py
-│   │   │       │   ├── ingest.py
 │   │   │       │   ├── preprocess.py
 │   │   │       │   ├── train.py
 │   │   │       │   └── evaluate.py
@@ -44,7 +58,9 @@ drug-consumption-ml/
 │   │   │       ├── responses.py
 │   │   │       └── service.py
 │   │   ├── tests/
-│   │   └── pyproject.toml        (planned)
+│   │   ├── .python-version       pins Python 3.12
+│   │   ├── pyproject.toml        uv project: pandas, ucimlrepo, jupyter, matplotlib
+│   │   └── uv.lock
 │   └── web/                      React + TypeScript
 │       ├── src/                  (planned)
 │       │   ├── api/              API client + generated types
@@ -60,6 +76,10 @@ drug-consumption-ml/
 ├── docs/
 │   ├── data-dictionary.md
 │   └── decisions.md
+├── ml/
+│   └── ingest.py                 downloads the dataset into data/raw/
+├── notebooks/
+│   └── 01_eda.ipynb              exploratory analysis
 ├── .gitignore
 └── README.md
 ```
