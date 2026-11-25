@@ -23,7 +23,8 @@ What every column means: [docs/data-dictionary.md](docs/data-dictionary.md)
 Download the data once with:
 
 ```bash
-uv run --project apps/api python ml/ingest.py
+    uv run --project apps/api python -m drugml.ml.ingest        
+    uv run --project apps/api python -m drugml.ml.ingest --force 
 ```
 
 The files go to `data/raw/` (git-ignored). The script skips the download if they already exist, and `--force` fetches again.
