@@ -11,7 +11,7 @@ SUBSTANCE = "cannabis"
 
 
 def main() -> None:
-    X, Y, info = prepare(load_raw())
+    X, Y, _info = prepare(load_raw())
     print("Substances:", list(Y.columns))
 
     y = Y[SUBSTANCE]
