@@ -2,8 +2,8 @@
 
 Usage (from the repo root):
 
-    uv run --project apps/api python -m drugml.ml.ingest        
-    uv run --project apps/api python -m drugml.ml.ingest --force    
+    uv run --project apps/api python -m drugml.ml.ingest
+    uv run --project apps/api python -m drugml.ml.ingest --force
 
 The download is skipped when the files already exist, so every teammate works
 from the same bytes. MANIFEST.json records row counts, a SHA-256 per file, and
@@ -57,7 +57,9 @@ def load_raw(path: Path = RAW_DIR / "drug_consumption.csv") -> pd.DataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument(
-        "--force", action="store_true", help="re-download even if data/raw/ is populated"
+        "--force",
+        action="store_true",
+        help="re-download even if data/raw/ is populated",
     )
     args = parser.parse_args()
 
@@ -80,7 +82,9 @@ def main() -> None:
     if len(features) != EXPECTED_ROWS:
         raise SystemExit(f"Expected {EXPECTED_ROWS} rows, got {len(features)}")
     if features.shape[1] != EXPECTED_FEATURES:
-        raise SystemExit(f"Expected {EXPECTED_FEATURES} features, got {features.shape[1]}")
+        raise SystemExit(
+            f"Expected {EXPECTED_FEATURES} features, got {features.shape[1]}"
+        )
     if targets.shape[1] != EXPECTED_TARGETS:
         raise SystemExit(f"Expected {EXPECTED_TARGETS} targets, got {targets.shape[1]}")
     if features.isna().any().any() or targets.isna().any().any():
@@ -114,7 +118,9 @@ def main() -> None:
             if name != "MANIFEST.json"
         },
     }
-    (RAW_DIR / "MANIFEST.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    (RAW_DIR / "MANIFEST.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
 
     print(f"Saved {len(features)} rows to {RAW_DIR.relative_to(REPO_ROOT)}/")
     for name in OUTPUT_FILES:
