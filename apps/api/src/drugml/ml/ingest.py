@@ -22,6 +22,8 @@ from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
 
+import pandas as pd
+
 UCI_ID = 373
 EXPECTED_ROWS = 1885
 EXPECTED_FEATURES = 12
@@ -42,6 +44,14 @@ OUTPUT_FILES = [
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_raw(path: Path = RAW_DIR / "drug_consumption.csv") -> pd.DataFrame:
+    """Load the raw drug consumption dataset."""
+    data = pd.read_csv(path)
+    # renamed because UCI mispelled "impulsive"
+    data = data.rename(columns={"impuslive": "impulsive"})
+    return data
 
 
 def main() -> None:
