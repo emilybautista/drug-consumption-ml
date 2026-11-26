@@ -15,7 +15,7 @@ from drugml.ml.evaluate import (
     flag_low_support,
     sensitivity_specificity,
 )
-from drugml.ml.ingest import load_raw
+from drugml.ml.ingest import REPO_ROOT, load_raw
 from drugml.ml.preprocess import prepare
 
 # Personality measures (neuroticism, extraversion, openness, agreeableness, conscientiousness, impulsiveness, sensation seeking)
@@ -40,6 +40,7 @@ def naive_bayes_train(x_train, y_train, n_values):
         for c in [0, 1]:
             in_class = y_train == c
             for v in range(n_values[j]):
+                # No smoothing: unseen feature values have probability 0
                 Q[c, v] = np.sum((x_train[:, j] == v) & in_class) / np.sum(in_class)
         tables.append(Q)
     return P, tables
@@ -251,12 +252,16 @@ def main() -> None:
         
         results[substance] = {
             "baseline_error": float(baseline_error(y_test)),
+            "cv_baseline_error": float(baseline_error(y)),
             "low_support": bool(flag_low_support(y_test, 30)),  # 30 is a placeholder
             "models": models,
         }
         print(substance, "done")
 
-    with open("artifacts/metrics.json", "w") as file:
+    output_path = REPO_ROOT / "artifacts" / "metrics.json"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    with open(output_path, "w") as file:
         json.dump(results, file, indent=2)
 
 
