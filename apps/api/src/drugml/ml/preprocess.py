@@ -41,6 +41,7 @@ SUBSTANCES = [
 
 USER_CUTOFF = 2
 
+
 def remove_overclaimers(df):
     """Remove respondents who reported using the fictional Semeron drug."""
     cleaned = df[df["semer"] == "CL0"]
