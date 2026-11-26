@@ -63,6 +63,7 @@ def naive_bayes_predict(x, P, tables):
 # ---------------------------------------------------------------------------
 def train_models(X_train, X_test, bins_train, bins_test, y_train, n_values):
     predictions = []
+    trees = {}
 
     # --- Naive Bayes (uses the binned columns) ---
     x_train = np.array(bins_train)
@@ -128,6 +129,7 @@ def train_models(X_train, X_test, bins_train, bins_test, y_train, n_values):
         random_state=RANDOM_STATE,
     )
     treeClassifier.fit(X_train, y_train)
+    trees["tree, entropy, depth 3, 6 leaves"] = treeClassifier
     predictions.append(
         (
             "tree, entropy, depth 3, 6 leaves",
@@ -144,6 +146,7 @@ def train_models(X_train, X_test, bins_train, bins_test, y_train, n_values):
         random_state=RANDOM_STATE,
     )
     treeClassifier.fit(X_train, y_train)
+    trees["tree, gini, depth 3, 6 leaves"] = treeClassifier
     predictions.append(
         (
             "tree, gini, depth 3, 6 leaves",
@@ -159,6 +162,7 @@ def train_models(X_train, X_test, bins_train, bins_test, y_train, n_values):
         random_state=RANDOM_STATE,
     )
     treeClassifier.fit(X_train, y_train)
+    trees["tree, entropy, depth 5"] = treeClassifier
     predictions.append(
         (
             "tree, entropy, depth 5",
@@ -172,6 +176,7 @@ def train_models(X_train, X_test, bins_train, bins_test, y_train, n_values):
         criterion="entropy", min_samples_leaf=20, random_state=RANDOM_STATE
     )
     treeClassifier.fit(X_train, y_train)
+    trees["tree, entropy, min 20 per leaf"] = treeClassifier
     predictions.append(
         (
             "tree, entropy, min 20 per leaf",
@@ -180,7 +185,7 @@ def train_models(X_train, X_test, bins_train, bins_test, y_train, n_values):
         )
     )
 
-    return predictions
+    return predictions, trees
 
 
 def make_bins(X):
@@ -196,8 +201,46 @@ def make_bins(X):
     return X_bins.astype(int)
 
 
+def calculate_feature_frequencies(trees, feature_names):
+    frequencies = {}
+
+    for model_name, tree_classifier in trees.items():
+        # Get the feature index used at each node
+        split_features = tree_classifier.tree_.feature
+
+        # Ignore leaf nodes (represented by -2)
+        split_features = split_features[split_features >= 0]
+
+        # Count how often each feature is used
+        counts = np.bincount(
+            split_features,
+            minlength=len(feature_names),
+        )
+
+        total_nodes = len(split_features)
+
+        # Calculate each feature's proportion of decision nodes
+        feature_results = {}
+
+        for i, feature_name in enumerate(feature_names):
+            count = int(counts[i])
+
+            feature_results[feature_name] = {
+                "count": count,
+                "frequency": float(count / total_nodes) if total_nodes > 0 else 0.0,
+            }
+
+        frequencies[model_name] = {
+            "total_decision_nodes": total_nodes,
+            "features": feature_results,
+        }
+
+    return frequencies
+
+
 def main() -> None:
     X, Y, _info = prepare(load_raw())
+    feature_names = list(X.columns)
 
     X_bins = make_bins(X)
 
@@ -211,7 +254,7 @@ def main() -> None:
         X_train, X_test, bins_train, bins_test, y_train, y_test = train_test_split(
             X, X_bins, y, test_size=0.2, random_state=RANDOM_STATE, stratify=y
         )
-        predictions = train_models(
+        predictions, trees = train_models(
             X_train, X_test, bins_train, bins_test, y_train, n_values
         )
 
@@ -223,7 +266,7 @@ def main() -> None:
         cv_c_hat = {name: np.zeros(len(y), dtype=int) for name, _, _ in predictions}
 
         for train_index, test_index in kf.split(X):
-            fold_predictions = train_models(
+            fold_predictions, _ = train_models(
                 X.iloc[train_index],
                 X.iloc[test_index],
                 X_bins.iloc[train_index],
@@ -262,6 +305,7 @@ def main() -> None:
             "cv_baseline_error": float(baseline_error(y)),
             "low_support": bool(flag_low_support(y_test, 30)),  # 30 is a placeholder
             "models": models,
+            "feature_frequencies": calculate_feature_frequencies(trees, feature_names),
         }
         print(substance, "done")
 
