@@ -49,24 +49,11 @@ Document how imbalanced target classes are identified and addressed.
 We identify imbalance with a baseline error for each substance: the error rate we would get by always predicting the most common class. The smaller the baseline error, the more lopsided the substance is. Because every substance uses the same CL2+ cutoff, the imbalance differs a lot from one substance to the next. In the first run, alcohol, caffeine and chocolate had baseline errors under 4% (almost everyone is a "Yes"), while substances such as crack, heroin, ketamine, amyl and vsa had baseline errors of roughly 10-20% (few "Yes").
 
 How we handle it:
-
-The train/test split is stratified on the substance label, so the train and test sets keep about the same share of "Yes" and "No".
-We report sensitivity and specificity next to the error rate for every model. A model can reach a low error just by always predicting the most common class, and sensitivity or specificity drops to 0 when it does that.
-
-Every model is compared against its substance's baseline error. A model is only useful if it beats the baseline. In the first run no model clearly beat the baseline for several substances (amyl, crack, ketamine, vsa, caffeine, chocolate), so those results need to be read with that in mind.
-A substance is flagged with low_support in metrics.json when its test set has fewer than 30 non-users. This currently flags alcohol, caffeine and chocolate. It does not flag substances where "Yes" is the rare class.
-
-How we handle it:
-
 - The train/test split is stratified on the substance label so that the training and test sets maintain approximately the same proportions of "Yes" and "No" respondents.
-
-- We report sensitivity and specificity alongside error rate for every model. A model can achieve a low error rate simply by predicting the majority class. Sensitivity or specificity helps reveal this behavior.
-
+- We report sensitivity and specificity alongside error rate for every model. A model can achieve a low error rate simply by predicting the majority class. Sensitivity and specificity help reveal this behavior.
 - Every model is compared against its substance's baseline error. A model is more useful when it improves on the baseline while also showing reasonable sensitivity and specificity.
-
 - In the first run, no model clearly beat the baseline for several substances (amyl, crack, ketamine, vsa, caffeine, and chocolate). Those results need to be interpreted with this limitation in mind.
-
-- We use a low_support flag in metrics.json to identify substances with insufficient class representation in the test set. The current threshold is 30 respondents in the class or classes being checked. The exact flagging behavior should remain consistent with the implementation in evaluate.py.
+- We use a low_support flag in metrics.json to identify substances with fewer than 30 non-users in the test set. This currently flags alcohol, caffeine, and chocolate, where the number of non-users is especially small.
 
 We do not rebalance the data for now (no oversampling, undersampling or class weights).
 
@@ -121,7 +108,16 @@ The numbers in the first run were produced with temporary stand-in versions of t
 ## 7. Feature Importance
 Document how feature importance is calculated and compared across substances.
 
+Decision-tree feature frequencies
 
+Feature frequencies are calculated separately for each of the four decision-tree configurations and each of the 18 substances.
+
+For each trained tree:
+- Count how many decision nodes use each feature.
+- Exclude leaf nodes from the calculation.
+- Calculate each feature's frequency as its split count divided by the total number of decision nodes.
+
+Frequencies are calculated using trees trained on the main 80/20 training split, not the cross-validation folds. These frequencies describe how often features are used for splitting; they should not be interpreted as causal relationships or standalone measures of predictive importance.
 
 ## 8. Sanity Check Against the Original Paper
 Document how project findings and methodology are compared against the original dataset research paper.
