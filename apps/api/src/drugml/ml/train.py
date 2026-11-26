@@ -21,10 +21,10 @@ from drugml.ml.preprocess import prepare
 # Personality measures (neuroticism, extraversion, openness, agreeableness, conscientiousness, impulsiveness, sensation seeking)
 PERSONALITY = ["nscore", "escore", "oscore", "ascore", "cscore", "impulsive", "ss"]
 RANDOM_STATE = 34  # same random results every run
-K_FOLDS = 5 #1)Shuffle the data and divide it into 5 equal parts, called folds
-#2) Train on 4 folds and test on the remaining 1
-#3) Repeat 5 times, so each fold gets a turn as the test set
-#4) Combine the 5 sets of test predictions and score them
+K_FOLDS = 5  # 1)Shuffle the data and divide it into 5 equal parts, called folds
+# 2) Train on 4 folds and test on the remaining 1
+# 3) Repeat 5 times, so each fold gets a turn as the test set
+# 4) Combine the 5 sets of test predictions and score them
 
 
 # ---------------------------------------------------------------------------
@@ -68,113 +68,117 @@ def train_models(X_train, X_test, bins_train, bins_test, y_train, n_values):
     x_train = np.array(bins_train)
     x_test = np.array(bins_test)
     P, tables = naive_bayes_train(x_train, y_train, n_values)
-    predictions.append(("naive bayes",
-                        naive_bayes_predict(x_train, P, tables),
-                        naive_bayes_predict(x_test, P, tables)))
+    predictions.append(
+        (
+            "naive bayes",
+            naive_bayes_predict(x_train, P, tables),
+            naive_bayes_predict(x_test, P, tables),
+        )
+    )
 
-    
-
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
     # K-Nearest Neighbors (KNN): find the k training respondents closest to a person and predict the most common class among them.
-# ---------------------------------------------------------------------------
-    
-    #KNN needs scaled columns
+    # ---------------------------------------------------------------------------
+
+    # KNN needs scaled columns
     scaler = StandardScaler()
     x_train_scaled = scaler.fit_transform(X_train)
     x_test_scaled = scaler.transform(X_test)
 
     # 1-NN, Euclidean distance
-    knn = KNeighborsClassifier(n_neighbors=1,
-                               metric="euclidean")
+    knn = KNeighborsClassifier(n_neighbors=1, metric="euclidean")
     knn.fit(x_train_scaled, y_train)
     neighbor_index = knn.kneighbors(return_distance=False)
     train_c_hat = (y_train[neighbor_index].mean(axis=1) > 0.5).astype(int)
-    predictions.append(("knn, k=1, euclidean",
-                        train_c_hat,
-                        knn.predict(x_test_scaled)))
+    predictions.append(("knn, k=1, euclidean", train_c_hat, knn.predict(x_test_scaled)))
 
     # 5-NN, Euclidean distance
-    knn = KNeighborsClassifier(n_neighbors=5,
-                               metric="euclidean")
+    knn = KNeighborsClassifier(n_neighbors=5, metric="euclidean")
     knn.fit(x_train_scaled, y_train)
     neighbor_index = knn.kneighbors(return_distance=False)
     train_c_hat = (y_train[neighbor_index].mean(axis=1) > 0.5).astype(int)
-    predictions.append(("knn, k=5, euclidean",
-                        train_c_hat,
-                        knn.predict(x_test_scaled)))
+    predictions.append(("knn, k=5, euclidean", train_c_hat, knn.predict(x_test_scaled)))
 
     # 1-NN, Manhattan distance
-    knn = KNeighborsClassifier(n_neighbors=1,
-                               metric="manhattan")
+    knn = KNeighborsClassifier(n_neighbors=1, metric="manhattan")
     knn.fit(x_train_scaled, y_train)
     neighbor_index = knn.kneighbors(return_distance=False)
     train_c_hat = (y_train[neighbor_index].mean(axis=1) > 0.5).astype(int)
-    predictions.append(("knn, k=1, manhattan",
-                        train_c_hat,
-                        knn.predict(x_test_scaled)))
+    predictions.append(("knn, k=1, manhattan", train_c_hat, knn.predict(x_test_scaled)))
 
     # 5-NN, Manhattan distance
-    knn = KNeighborsClassifier(n_neighbors=5,
-                               metric="manhattan")
+    knn = KNeighborsClassifier(n_neighbors=5, metric="manhattan")
     knn.fit(x_train_scaled, y_train)
     neighbor_index = knn.kneighbors(return_distance=False)
     train_c_hat = (y_train[neighbor_index].mean(axis=1) > 0.5).astype(int)
-    predictions.append(("knn, k=5, manhattan",
-                        train_c_hat,
-                        knn.predict(x_test_scaled)))
+    predictions.append(("knn, k=5, manhattan", train_c_hat, knn.predict(x_test_scaled)))
 
-# ---------------------------------------------------------------------------
-    # Decision trees 
+    # ---------------------------------------------------------------------------
+    # Decision trees
     # Trees compare one column at a time, so they do not need scaling.
     # A series of yes/no questions about attributes that splits the respondents into groups. The tree picks splits that make the groups less mixed/more pure.
     # max_depth, max_leaf_nodes, min_samples_leaf = starting settings, not tuned for each substance.
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
 
     # entropy, depth 3, max 6 leaves
     treeClassifier = DecisionTreeClassifier(
-        criterion = "entropy",
-        max_depth = 3,  # tree height
-        max_leaf_nodes = 6,
-        random_state = RANDOM_STATE
+        criterion="entropy",
+        max_depth=3,  # tree height
+        max_leaf_nodes=6,
+        random_state=RANDOM_STATE,
     )
     treeClassifier.fit(X_train, y_train)
-    predictions.append(("tree, entropy, depth 3, 6 leaves",
-                        treeClassifier.predict(X_train),
-                        treeClassifier.predict(X_test)))
+    predictions.append(
+        (
+            "tree, entropy, depth 3, 6 leaves",
+            treeClassifier.predict(X_train),
+            treeClassifier.predict(X_test),
+        )
+    )
 
     # gini, depth 3, max 6 leaves
     treeClassifier = DecisionTreeClassifier(
-        criterion = "gini",
-        max_depth = 3,  # tree height
-        max_leaf_nodes = 6,
-        random_state = RANDOM_STATE
+        criterion="gini",
+        max_depth=3,  # tree height
+        max_leaf_nodes=6,
+        random_state=RANDOM_STATE,
     )
     treeClassifier.fit(X_train, y_train)
-    predictions.append(("tree, gini, depth 3, 6 leaves",
-                        treeClassifier.predict(X_train),
-                        treeClassifier.predict(X_test)))
+    predictions.append(
+        (
+            "tree, gini, depth 3, 6 leaves",
+            treeClassifier.predict(X_train),
+            treeClassifier.predict(X_test),
+        )
+    )
 
     # entropy, depth 5
     treeClassifier = DecisionTreeClassifier(
-        criterion = "entropy",
-        max_depth = 5,  # tree height
-        random_state = RANDOM_STATE
+        criterion="entropy",
+        max_depth=5,  # tree height
+        random_state=RANDOM_STATE,
     )
     treeClassifier.fit(X_train, y_train)
-    predictions.append(("tree, entropy, depth 5",
-                        treeClassifier.predict(X_train),
-                        treeClassifier.predict(X_test)))
+    predictions.append(
+        (
+            "tree, entropy, depth 5",
+            treeClassifier.predict(X_train),
+            treeClassifier.predict(X_test),
+        )
+    )
 
-    # entropy, at least 20 respondents in every leaf 
+    # entropy, at least 20 respondents in every leaf
     treeClassifier = DecisionTreeClassifier(
-        criterion = "entropy",
-        min_samples_leaf = 20,
-        random_state = RANDOM_STATE
+        criterion="entropy", min_samples_leaf=20, random_state=RANDOM_STATE
     )
     treeClassifier.fit(X_train, y_train)
-    predictions.append(("tree, entropy, min 20 per leaf",
-                        treeClassifier.predict(X_train),
-                        treeClassifier.predict(X_test)))
+    predictions.append(
+        (
+            "tree, entropy, min 20 per leaf",
+            treeClassifier.predict(X_train),
+            treeClassifier.predict(X_test),
+        )
+    )
 
     return predictions
 
@@ -184,9 +188,9 @@ def make_bins(X):
     X_bins = X.copy()
     for name in X.columns:
         if name in PERSONALITY:
-            X_bins[name] = pd.cut(X[name],
-                                  bins=[-np.inf, -1.5, -0.5, 0.5, 1.5, np.inf],
-                                  labels=range(5))
+            X_bins[name] = pd.cut(
+                X[name], bins=[-np.inf, -1.5, -0.5, 0.5, 1.5, np.inf], labels=range(5)
+            )
         else:
             X_bins[name] = pd.factorize(X[name], sort=True)[0]
     return X_bins.astype(int)
@@ -196,14 +200,13 @@ def main() -> None:
     X, Y, _info = prepare(load_raw())
 
     X_bins = make_bins(X)
- 
+
     n_values = [int(X_bins[col].max()) + 1 for col in X_bins.columns]
 
     results = {}
 
     for substance in Y.columns:
         y = np.array(Y[substance])  # 0 = non-user, 1 = user
-
 
         X_train, X_test, bins_train, bins_test, y_train, y_test = train_test_split(
             X, X_bins, y, test_size=0.2, random_state=RANDOM_STATE, stratify=y
@@ -212,44 +215,48 @@ def main() -> None:
             X_train, X_test, bins_train, bins_test, y_train, n_values
         )
 
-# ---------------------------------------------------------------------------
-        # K-fold cross-validation 
+        # ---------------------------------------------------------------------------
+        # K-fold cross-validation
         # Split the data into k disjoint parts, train on k-1, test on the last, and collect the test predictions from every fold.
-# ---------------------------------------------------------------------------
+        # ---------------------------------------------------------------------------
         kf = KFold(n_splits=K_FOLDS, shuffle=True, random_state=RANDOM_STATE)
         cv_c_hat = {name: np.zeros(len(y), dtype=int) for name, _, _ in predictions}
 
         for train_index, test_index in kf.split(X):
             fold_predictions = train_models(
-                X.iloc[train_index], X.iloc[test_index],
-                X_bins.iloc[train_index], X_bins.iloc[test_index],
-                y[train_index], n_values,
+                X.iloc[train_index],
+                X.iloc[test_index],
+                X_bins.iloc[train_index],
+                X_bins.iloc[test_index],
+                y[train_index],
+                n_values,
             )
             for name, _, test_c_hat in fold_predictions:
                 cv_c_hat[name][test_index] = test_c_hat
 
-# ---------------------------------------------------------------------------
+        # ---------------------------------------------------------------------------
         # Score tally
         #   error rate  = share of wrong predictions
         #   sensitivity = share of actual users predicted as users
         #   specificity = share of actual non-users predicted as non-users
-# ---------------------------------------------------------------------------
+        # ---------------------------------------------------------------------------
         models = []
         for name, train_c_hat, test_c_hat in predictions:
             sens, spec = sensitivity_specificity(y_test, test_c_hat)
             cv_sens, cv_spec = sensitivity_specificity(y, cv_c_hat[name])
-            models.append({
-                "model": name,
-                "train_error": float(error_rate(y_train, train_c_hat)),
-                "test_error": float(error_rate(y_test, test_c_hat)),
-                "sensitivity": float(sens),
-                "specificity": float(spec),
-                "cv_error": float(error_rate(y, cv_c_hat[name])),
-                "cv_sensitivity": float(cv_sens),
-                "cv_specificity": float(cv_spec),
-            })
+            models.append(
+                {
+                    "model": name,
+                    "train_error": float(error_rate(y_train, train_c_hat)),
+                    "test_error": float(error_rate(y_test, test_c_hat)),
+                    "sensitivity": float(sens),
+                    "specificity": float(spec),
+                    "cv_error": float(error_rate(y, cv_c_hat[name])),
+                    "cv_sensitivity": float(cv_sens),
+                    "cv_specificity": float(cv_spec),
+                }
+            )
 
-        
         results[substance] = {
             "baseline_error": float(baseline_error(y_test)),
             "cv_baseline_error": float(baseline_error(y)),
@@ -260,7 +267,7 @@ def main() -> None:
 
     output_path = REPO_ROOT / "artifacts" / "metrics.json"
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    
+
     with open(output_path, "w") as file:
         json.dump(results, file, indent=2)
 
