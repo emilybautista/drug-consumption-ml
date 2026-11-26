@@ -56,6 +56,18 @@ We report sensitivity and specificity next to the error rate for every model. A 
 Every model is compared against its substance's baseline error. A model is only useful if it beats the baseline. In the first run no model clearly beat the baseline for several substances (amyl, crack, ketamine, vsa, caffeine, chocolate), so those results need to be read with that in mind.
 A substance is flagged with low_support in metrics.json when its test set has fewer than 30 non-users. This currently flags alcohol, caffeine and chocolate. It does not flag substances where "Yes" is the rare class.
 
+How we handle it:
+
+- The train/test split is stratified on the substance label so that the training and test sets maintain approximately the same proportions of "Yes" and "No" respondents.
+
+- We report sensitivity and specificity alongside error rate for every model. A model can achieve a low error rate simply by predicting the majority class. Sensitivity or specificity helps reveal this behavior.
+
+- Every model is compared against its substance's baseline error. A model is more useful when it improves on the baseline while also showing reasonable sensitivity and specificity.
+
+- In the first run, no model clearly beat the baseline for several substances (amyl, crack, ketamine, vsa, caffeine, and chocolate). Those results need to be interpreted with this limitation in mind.
+
+- We use a low_support flag in metrics.json to identify substances with insufficient class representation in the test set. The current threshold is 30 respondents in the class or classes being checked. The exact flagging behavior should remain consistent with the implementation in evaluate.py.
+
 We do not rebalance the data for now (no oversampling, undersampling or class weights).
 
 ## 5. Preventing Data Leakage
