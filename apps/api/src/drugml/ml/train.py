@@ -65,7 +65,7 @@ def train_models(X_train, X_test, bins_train, bins_test, y_train, n_values):
     predictions = []
     trees = {}
 
-    # --- Naive Bayes (uses the binned columns) ---
+    # Naive Bayes (uses the binned columns) 
     x_train = np.array(bins_train)
     x_test = np.array(bins_test)
     P, tables = naive_bayes_train(x_train, y_train, n_values)
@@ -303,7 +303,7 @@ def main() -> None:
         results[substance] = {
             "baseline_error": float(baseline_error(y_test)),
             "cv_baseline_error": float(baseline_error(y)),
-            "low_support": bool(flag_low_support(y_test, 30)),  # 30 is a placeholder
+            "low_support": bool(flag_low_support(y_test, 30)),  # 30 is a min class size for stable sensitivity/specificity
             "models": models,
             "feature_frequencies": calculate_feature_frequencies(trees, feature_names),
         }
