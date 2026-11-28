@@ -303,7 +303,7 @@ def main() -> None:
         results[substance] = {
             "baseline_error": float(baseline_error(y_test)),
             "cv_baseline_error": float(baseline_error(y)),
-            "low_support": bool(flag_low_support(y_test, 30)),  # 30 is a min class size for stable sensibility/specificity
+            "low_support": bool(flag_low_support(y_test, 30)),  # 30 is a min class size for stable sensitivity/specificity
             "models": models,
             "feature_frequencies": calculate_feature_frequencies(trees, feature_names),
         }
