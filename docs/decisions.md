@@ -40,7 +40,7 @@ Semeron is a fake substance included in the original dataset.  Those who reporte
 
 We remove anyone whose Semeron response is not CL0 before training and evaluating models because  we want reliable training data.  Anyoen who reported using Semeron might have been exaggerating or giving unreliable answers.
 
-Our initial preprocessing of the full dataset found 8 respondents who reported using Semeron - they are removed from teh analysis.
+Our initial preprocessing of the full dataset found 8 respondents who reported using Semeron - they are removed from the analysis.
 
 ## 4. Class Imbalance
 Document how imbalanced target classes are identified and addressed.
@@ -131,6 +131,17 @@ The results are saved under feature_frequencies for each substance in artifacts/
 ## 8. Sanity Check Against the Original Paper
 Document how project findings and methodology are compared against the original dataset research paper.
 
-We will compare the sensitivity and specificity for each substance in artifacts/metrics.json with the values reported in Fehrman et al. (2015). Our results should be similar to theirs. If our results are much better, we treat that as a sign of data leakage and recheck the preprocessing and training steps (section 5) before trusting the numbers.
+We compared our cross-validation sensitivity and specificity results against Fehrman et al. (2017), Table 18.  Both approaches use the decade-based classification cutoff (CL2+), making the results useful for a general comparison.  For each substance, we selected the model whose weaker metric (the lower sensitivity and specificity) was the highest, so that neither metric was ignored.
 
-This comparison has not been done yet.
+Our weaker metric was lower than the paper's for 17/18 substances.  Magic mushrooms was the only exception, exceeding the paper's weaker metric by 5.33 percentage points.  This result is not likely to indicate data leakage.  The paper itself reports unusually weak mushroom classification results, and related substances like LSD and ecstasy did not show similar improvements in our results.  Our pipeline also uses out of fold predictions without tuning on the test data.  However, this comparison cannot prove that leakage is absent.
+
+Patterns to highlight:
+- More balanced substances: Cannabis was within 2 percentage points of the paper, while amphetamines, legal highs, LSD, ecstasy, cocaine, nicotine, and benzodiazepines were generally within ≈ 5-9 percentage points.
+- Substances with fewer users: Crack (33.51% sensitivity, 89.11% specificity), heroin, ketamine, VSA, amyl nitrite, and methadone showed lower sensitivity and higher specificity.  Without class weighting, models are likely to favor predicting the majority non-user class.
+- Highly imbalanced substances: Caffeine (99.02% sensitivity, 0.00% specificity), alcohol (96.19% sensitivity, 4.48% specificity), and chocolate (98.10% sensitivity, 17.65% specificity) had extremely low specificity.  These are the same substances identified by our low-support flag.
+
+It is important to note that Naive Bayes was selected for 15/18 substances under our balanced selection criterion.  One possible explanation is that it combines evidence across all features and may be more willing to identify the less common class than some of the other models.  Note that this is a mere observation and not a confirmed explanation.  For alcohol and chocolate, 1 nearest neighbor models were selected instead.
+
+Our results were more often lower than the paper's, which may reflect differences in the methodology.  Fehrman et al. evaluated a much larger collection of models and feature subsets and used class weighting to address imbalance.  Our project uses nine fixed model configurations without class rebalancing.
+
+One limitation is that we selected the best model using the same cross-validation scores reported in this comparison.  This can make the selected results somewhat optimistic.  The paper also selected among many candidate models, so its reported results have a similar model-selection limitation.  Additionally, Fehrman et al. used leave-our-out cross-validation (LOOCV), while our project used a 5-fold cross-validation.  We also kept country as an imput feature, where as the paper excluded it.  These methodological differences mean that thte results should not be treated as a direct reproduction of one another.
