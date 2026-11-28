@@ -128,6 +128,39 @@ Frequencies are calculated using trees trained on the main 80/20 training split,
 
 The results are saved under feature_frequencies for each substance in artifacts/metrics.json, with the total number of decision nodes and a count and frequency for every feature.
 
+Comparing substance profiles (profiles.py):
+- Weaker models: We exclude a substance if either profile tree (entropy depth 5, 
+or entropy with at least 20 respondents per leaf) has a cross-validation error
+equal to or higher than the cross-validation baseline, because a tree that does
+not improve on always predicting the majority class may have feature frequencies
+that reflect noise. This excluded alcohol, amyl, caffeine, chocolate, crack,
+heroin, ketamine and vsa, leaving 10 of 18 substances. This rule is specific to
+the profile comparison and differs from the broader assessment in Section 4,
+which considers whether any model clearly beat the baseline. Amyl was described
+there as mixed, but it is excluded under this stricter two-tree rule.
+- Low support: profiles.py does not filter on the low_support flag directly.
+The three flagged substances (alcohol, caffeine and chocolate) are already
+excluded by the baseline rule.
+- Results: The average between-substance distance (depth 5 trees) was 0.58,
+and the average within-substance distance (depth 5 vs. minimum 20 per leaf) was
+0.48. Substances differed only slightly more from each other than from
+themselves under different tree settings. This is limited evidence for distinct
+predictive profiles, and it does not show that predictors are consistent across
+substances.
+
+Limitations: 
+- Small between-substance distances would suggest similar predictors only if
+  the profiles are reasonably stable.
+- We test only two settings, both entropy trees fit on the same training data.
+  This does not show how profiles would change with different data.
+- Comparing two averages is a descriptive check, not a statistical
+  significance test.
+- Feature frequencies count how often a trait is used for splits, not how much
+  each split improves the prediction. A higher share does not always mean a
+  stronger predictor.
+- A share does not show direction (for example, that more open people are more
+  likely to use cannabis) or that a trait such as openness causes use.
+
 ## 8. Sanity Check Against the Original Paper
 Document how project findings and methodology are compared against the original dataset research paper.
 
