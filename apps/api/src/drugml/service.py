@@ -2,6 +2,7 @@
 
 import json
 
+from drugml.labels import SUBSTANCE_LABELS
 from drugml.ml.ingest import REPO_ROOT
 from drugml.responses import (
     MetricsResponse,
@@ -26,7 +27,7 @@ def load_metrics():
     substances = []
     for substance, result in data.items():
         substances.append(
-            SubstanceMetrics.model_validate({"substance": substance, **result})
+            SubstanceMetrics.model_validate({"substance": substance, "label": SUBSTANCE_LABELS[substance], **result})
         )
     return MetricsResponse(substances=substances)
 
@@ -56,4 +57,5 @@ def load_profiles():
         substances=names,
         distances=grid,
         most_similar_pairs=pairs,
+        labels={name: SUBSTANCE_LABELS[name] for name in names},
     )

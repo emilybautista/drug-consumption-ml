@@ -112,6 +112,10 @@ export interface components {
             distances: number[][];
             /** Mostsimilarpairs */
             mostSimilarPairs: components["schemas"]["SimilarPair"][];
+            /** Labels */
+            labels: {
+                [key: string]: string;
+            };
         };
         /**
          * SimilarPair
@@ -136,6 +140,8 @@ export interface components {
         SubstanceMetrics: {
             /** Substance */
             substance: string;
+            /** Label */
+            label: string;
             /** Baselineerror */
             baselineError: number;
             /** Cvbaselineerror */

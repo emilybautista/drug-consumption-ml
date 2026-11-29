@@ -27,6 +27,7 @@ class SubstanceMetrics(CamelModel):
     """Baselines, low-support flag, and all model scores for one substance."""
 
     substance: str
+    label: str
     baseline_error: float
     cv_baseline_error: float
     low_support: bool
@@ -56,3 +57,4 @@ class ProfilesResponse(CamelModel):
     substances: list[str]
     distances: list[list[float]]
     most_similar_pairs: list[SimilarPair]
+    labels: dict[str, str]
