@@ -129,3 +129,46 @@ th {
   color: var(--color-text-muted);
   font-weight: 400;
 }
+
+.heatmap-wrap {
+  overflow-x: auto;
+}
+
+.heatmap {
+  display: grid;
+  gap: 2px;
+  min-width: 640px;
+  font-size: 0.8rem;
+}
+
+.heatmap-col {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  justify-self: center;
+  padding-top: 0.5rem;
+  color: var(--color-text-muted);
+}
+
+.heatmap-row {
+  align-self: center;
+  padding-right: 0.5rem;
+  text-align: right;
+  color: var(--color-text-muted);
+}
+
+.heatmap-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pairs {
+  padding-left: 1.25rem;
+  margin: 0 0 1rem;
+}
+
+.pairs li {
+  margin-bottom: 0.5rem;
+}

@@ -3,7 +3,6 @@ import {
   Bar,
   BarChart,
   Cell,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -28,6 +27,24 @@ export default function ModelPerformance() {
     data.substances.find((s) => s.substance === selected) ?? data.substances[0];
   const baseline = substance.cvBaselineError;
   const models = [...substance.models].sort((a, b) => a.cvError - b.cvError);
+  const chartRows = [
+  ...models.map((m) => ({
+    name: m.model,
+    error: m.cvError,
+    kind: m.cvError < baseline ? "beats" : "misses",
+  })),
+  { name: "Baseline: always guess most common", error: baseline, kind: "baseline" },
+].sort((a, b) => a.error - b.error);
+
+
+const barColor = (kind: string) =>
+  kind === "baseline"
+    ? colors.accent
+    : kind === "beats"
+      ? colors.primary
+      : colors.textMuted;
+
+
 
   return (
     <section>
@@ -59,11 +76,11 @@ export default function ModelPerformance() {
           common answer ({pct(baseline)} error).
         </p>
         <ResponsiveContainer width="100%" height={360}>
-          <BarChart data={models} layout="vertical" margin={{ top: 20, left: 8, right: 24 }}>
+          <BarChart data={chartRows} layout="vertical" margin={{ left: 8, right: 24 }}>
             <XAxis type="number" tickFormatter={pct} stroke={colors.textMuted} />
             <YAxis
               type="category"
-              dataKey="model"
+              dataKey="name"
               width={230}
               stroke={colors.textMuted}
             />
@@ -71,15 +88,14 @@ export default function ModelPerformance() {
               formatter={(value) => pct(Number(value))}
               contentStyle={{ background: colors.background, border: "none" }}
             />
-            <Bar dataKey="cvError" name="CV error">
-              {models.map((m) => (
+            <Bar dataKey="error" name="error">
+              {chartRows.map((row) => (
                 <Cell
-                  key={m.model}
-                  fill={m.cvError < baseline ? colors.primary : colors.textMuted}
+                  key={row.name}
+                  fill={barColor(row.kind)}
                 />
               ))}
             </Bar>
-            <ReferenceLine x={baseline} stroke={colors.accent} strokeWidth={2} ifOverflow="extendDomain" label={{ value: "Baseline", position: "top", fill: colors.accent }}/>
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -87,8 +103,8 @@ export default function ModelPerformance() {
       <div className="card">
         <h2>Sensitivity and specificity</h2>
         <p className="caption">
-          Sensitivity: share of actual users predicted correctly. Specificity: the
-          same for non-users.
+          Sensitivity: share of actual users predicted correctly.  
+          Specifity: the same for non-users.
         </p>
         <table>
           <thead>
@@ -113,8 +129,7 @@ export default function ModelPerformance() {
       </div>
 
       <p className="caption">
-        Self-reported survey data. These scores describe this sample only, not the
-        general population.
+        Shorter is better.  Blue bars beat the gold baseline, which always guesses the most common answer ({pct(baseline)} error). Gray bars don't.
       </p>
     </section>
   );
