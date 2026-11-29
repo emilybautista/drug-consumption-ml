@@ -33,7 +33,12 @@ The files go to `data/raw/` (git-ignored). The script skips the download if they
 Work in progress (CSC-325, Fall 2026).
 
 ## How to run
-Coming soon.
+1. Download the data: `uv run --project apps/api python -m drugml.ml.ingest`
+2. Train and evaluate: `uv run --project apps/api python -m drugml.ml.train`
+3. Compare profiles: `uv run --project apps/api python -m drugml.ml.profiles`
+4. Start the API: `uv run --project apps/api uvicorn drugml.main:app --reload`
+5. In another terminal: `cd apps/web`, then `pnpm install` and `pnpm dev`
+6. Open http://localhost:5173
 
 
 ## Project Structure

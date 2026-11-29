@@ -57,5 +57,5 @@ def load_profiles():
         substances=names,
         distances=grid,
         most_similar_pairs=pairs,
-        labels={name: SUBSTANCE_LABELS[name] for name in names},
+        labels=SUBSTANCE_LABELS,
     )
