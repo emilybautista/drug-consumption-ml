@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ModelPerformance from "./pages/ModelPerformance";
 
 type Page = "models" | "profiles";
 
@@ -25,7 +26,7 @@ export default function App() {
         </nav>
       </header>
       <main>
-        {page === "models" ? <p>Model performance page</p> : <p>Profiles page</p>}
+        {page === "models" ? <ModelPerformance /> : <p>Profiles page</p>}
       </main>
     </div>
   );
