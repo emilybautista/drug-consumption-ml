@@ -59,7 +59,7 @@ export default function ModelPerformance() {
           common answer ({pct(baseline)} error).
         </p>
         <ResponsiveContainer width="100%" height={360}>
-          <BarChart data={models} layout="vertical" margin={{ left: 8, right: 24 }}>
+          <BarChart data={models} layout="vertical" margin={{ top: 20, left: 8, right: 24 }}>
             <XAxis type="number" tickFormatter={pct} stroke={colors.textMuted} />
             <YAxis
               type="category"
@@ -79,7 +79,7 @@ export default function ModelPerformance() {
                 />
               ))}
             </Bar>
-            <ReferenceLine x={baseline} stroke={colors.accent} strokeWidth={2} />
+            <ReferenceLine x={baseline} stroke={colors.accent} strokeWidth={2} ifOverflow="extendDomain" label={{ value: "Baseline", position: "top", fill: colors.accent }}/>
           </BarChart>
         </ResponsiveContainer>
       </div>
