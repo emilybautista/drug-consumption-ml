@@ -4,7 +4,22 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-from drugml.ml.ingest import REPO_ROOT #
+from drugml.ml.ingest import REPO_ROOT 
+
+#display names from data_dictionary.md
+LABELS = {
+    "amphet": "Amphetamines",
+    "benzos": "Benzodiazepines",
+    "cannabis": "Cannabis",
+    "coke": "Cocaine",
+    "ecstasy": "Ecstasy",
+    "legalh": "Legal highs",
+    "lsd": "LSD",
+    "meth": "Methadone",
+    "mushrooms": "Magic mushrooms",
+    "nicotine": "Nicotine",
+}
+
 
 #at least one of the two tree doesn't beat the baseline 
 
@@ -67,10 +82,11 @@ def most_similar_substance_profiles(table, distances, n_pairs=3, n_traits=3):
     return similar
 
 def substance_profile_heatmap(distances, path):
+    names = [LABELS.get(name, name) for name in distances.index] #short name if no label
     figure, axes = plt.subplots(figsize=(9, 7)) #blank 9 x 7 figure
     image = axes.imshow(distances.to_numpy(), cmap="viridis") #draws the heatmap (high feature similarity/small distance = purple, low feature similarity/ great distance)
-    axes.set_xticks(range(len(distances.columns)), distances.columns, rotation=45, ha="right") #labels the bottom
-    axes.set_yticks(range(len(distances.index)), distances.index) #labels rows
+    axes.set_xticks(range(len(names)), names, rotation = 45, ha = "right") #labels the bottom
+    axes.set_yticks(range(len(names)), names) #labels rows
     axes.set_title("Manhattan distance between substance profiles (depth 5)") #set title
     figure.colorbar(image, ax=axes, label="distance") #color key in accordance to feature similarity/distance
     figure.tight_layout() #spacing
