@@ -1,0 +1,174 @@
+:root {
+  --color-background: #162542;
+  --color-card: #22355a;
+  --color-primary: #70b5ff;
+  --color-accent: #d08a18;
+  --color-text: #f5f3ff;
+  --color-text-muted: #a9b4cc;
+
+  --font: "Atkinson Hyperlegible", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font);
+  line-height: 1.5;
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.header h1 {
+  font-size: 1.75rem;
+  margin: 0 0 1rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.tab {
+  font: inherit;
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.5rem 0.25rem;
+  cursor: pointer;
+}
+
+.tab.active {
+  color: var(--color-text);
+  border-bottom-color: var(--color-primary)
+}
+
+.status {
+  color: var(--color-text-muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 280px;
+  margin-bottom: 1.5rem;
+  color: var(--color-text-muted);
+}
+
+.field select {
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-card);
+  border: 1px solid var(--color-text-muted);
+  border-radius: 6px;
+  padding: 0.5rem;
+}
+
+.card {
+  background: var(--color-card);
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.card h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.25rem;
+}
+
+.caption {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+  max-width: 70ch;
+}
+
+.note {
+  border-left: 3px solid var(--color-accent);
+  padding-left: 1rem;
+  max-width: 70ch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  text-align: right;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--color-background);
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+th {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.heatmap-wrap {
+  overflow-x: auto;
+}
+
+.heatmap {
+  display: grid;
+  gap: 2px;
+  min-width: 640px;
+  font-size: 0.8rem;
+}
+
+.heatmap-col {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  justify-self: center;
+  padding-top: 0.5rem;
+  color: var(--color-text-muted);
+}
+
+.heatmap-row {
+  align-self: center;
+  padding-right: 0.5rem;
+  text-align: right;
+  color: var(--color-text-muted);
+}
+
+.heatmap-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pairs {
+  padding-left: 1.25rem;
+  margin: 0 0 1rem;
+}
+
+.pairs li {
+  margin-bottom: 0.5rem;
+}

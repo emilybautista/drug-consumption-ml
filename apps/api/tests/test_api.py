@@ -21,6 +21,7 @@ def test_metrics():
     assert len(data["substances"][0]["models"]) == 9
     assert "cvError" in first_model
     assert "cv_error" not in first_model
+    assert data["substances"][0]["label"] == "Alcohol"
 
 
 def test_profiles():
@@ -30,3 +31,4 @@ def test_profiles():
     assert len(data["substances"]) == 10
     assert len(data["distances"]) == 10
     assert len(data["distances"][0]) == 10
+    assert data["labels"]["meth"] == "Methadone"
