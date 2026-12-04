@@ -22,6 +22,18 @@ class ModelMetrics(CamelModel):
     cv_sensitivity: float
     cv_specificity: float
 
+    # Confusion matrix counts on the held-out 20% test set
+    test_tp: int
+    test_fn: int
+    test_tn: int
+    test_fp: int
+
+    # Confusion matrix counts from out-of-fold cross-validation predictions (all respondents)
+    cv_tp: int
+    cv_fn: int
+    cv_tn: int
+    cv_fp: int
+
 
 class SubstanceMetrics(CamelModel):
     """Baselines, low-support flag, and all model scores for one substance."""
