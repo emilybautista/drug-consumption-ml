@@ -23,8 +23,8 @@ What every column means: [docs/data-dictionary.md](docs/data-dictionary.md)
 Download the data once with:
 
 ```bash
-    uv run --project apps/api python -m drugml.ml.ingest        
-    uv run --project apps/api python -m drugml.ml.ingest --force 
+uv run --project apps/api python -m drugml.ml.ingest
+uv run --project apps/api python -m drugml.ml.ingest --force
 ```
 
 The files go to `data/raw/` (git-ignored). The script skips the download if they already exist, and `--force` fetches again.
@@ -40,6 +40,17 @@ Work in progress (CSC-325, Fall 2026).
 5. In another terminal: `cd apps/web`, then `pnpm install` and `pnpm dev`
 6. Open http://localhost:5173
 
+Optional: regenerate the presentation figures (saved to `artifacts/figures/`) after step 2:
+
+```bash
+uv run --project apps/api python -m drugml.presentation.figures
+uv run --project apps/api python -m drugml.presentation.how_it_works
+uv run --project apps/api python -m drugml.presentation.walkthrough
+uv run --project apps/api python -m drugml.presentation.baseline_demo
+uv run --project apps/api python -m drugml.presentation.mini_graphs
+```
+
+Run the tests: `cd apps/api && uv run pytest`
 
 ## Project Structure
 
@@ -48,42 +59,72 @@ Items marked *(planned)* don't exist yet; they're created during later milestone
 ```text
 drug-consumption-ml/
 ├── .github/
-│   └── workflows/
-│       └── ci.yml                (planned) lint + tests on every PR
+│   └── workflows/                (planned) ci.yml: lint + tests on every PR
 ├── apps/
 │   ├── api/                      Python: FastAPI + ML package
 │   │   ├── src/
 │   │   │   └── drugml/
-│   │   │       ├── ml/
+│   │   │       ├── ml/                     pipeline: data → models → metrics.json, profiles.json
 │   │   │       │   ├── __init__.py
-│   │   │       │   ├── preprocess.py
-│   │   │       │   ├── train.py
-│   │   │       │   └── evaluate.py
+│   │   │       │   ├── ingest.py           downloads the dataset into data/raw/
+│   │   │       │   ├── preprocess.py       removes overclaimers, selects features, binarizes targets
+│   │   │       │   ├── train.py            Naive Bayes, KNN, decision trees + 5-fold CV → metrics.json
+│   │   │       │   ├── evaluate.py         error rate, baseline, sensitivity/specificity, confusion counts
+│   │   │       │   ├── profiles.py         compares tree feature profiles across substances → profiles.json
+│   │   │       │   └── sanity_check.py
+│   │   │       ├── presentation/           slide figures + one-respondent walkthrough (not used by the API)
+│   │   │       │   ├── __init__.py
+│   │   │       │   ├── figures.py          model illustration figures
+│   │   │       │   ├── how_it_works.py     one respondent traced through each model (figures)
+│   │   │       │   ├── walkthrough.py      one respondent traced through each model (text)
+│   │   │       │   ├── baseline_demo.py    cannabis error vs. baseline chart
+│   │   │       │   └── mini_graphs.py      small error-rate charts per model family
 │   │   │       ├── __init__.py
+│   │   │       ├── labels.py
 │   │   │       ├── main.py
 │   │   │       ├── responses.py
 │   │   │       └── service.py
 │   │   ├── tests/
+│   │   │   ├── fixtures/
+│   │   │   │   └── sample.csv
+│   │   │   ├── test_api.py
+│   │   │   ├── test_evaluate.py
+│   │   │   └── test_preprocess.py
 │   │   ├── .python-version       pins Python 3.12
-│   │   ├── pyproject.toml        uv project: pandas, ucimlrepo, jupyter, matplotlib
+│   │   ├── pyproject.toml        uv project: dependencies + tool config
 │   │   └── uv.lock
-│   └── web/                      React + TypeScript
-│       ├── src/                  (planned)
-│       │   ├── api/              API client + generated types
-│       │   │   └── schema.d.ts
-│       │   ├── components/
+│   └── web/                      React + TypeScript (Vite, pnpm)
+│       ├── public/
+│       │   ├── favicon.svg
+│       │   └── icons.svg
+│       ├── src/
+│       │   ├── api/
+│       │   │   ├── client.ts     API client
+│       │   │   ├── hooks.ts      data-fetching hooks
+│       │   │   └── schema.d.ts   generated API types
 │       │   ├── pages/
+│       │   │   ├── ModelPerformance.tsx
+│       │   │   └── Profiles.tsx
 │       │   ├── App.tsx
-│       │   └── main.tsx
-│       └── package.json          (planned)
-├── artifacts/                    trained models + metrics (generated, git-ignored)
+│       │   ├── index.css
+│       │   ├── main.tsx
+│       │   └── theme.ts
+│       ├── eslint.config.js
+│       ├── index.html
+│       ├── package.json
+│       ├── pnpm-lock.yaml
+│       ├── tsconfig.json         (+ tsconfig.app.json, tsconfig.node.json)
+│       └── vite.config.ts
+├── artifacts/                    generated outputs (git-ignored)
+│   ├── figures/                  charts + walkthrough.txt
+│   ├── metrics.json              per-substance model metrics
+│   ├── profiles.json             substance profile distances
+│   └── profiles_heatmap.png
 ├── data/
 │   └── raw/                      downloaded dataset (git-ignored)
 ├── docs/
 │   ├── data-dictionary.md
 │   └── decisions.md
-├── ml/
-│   └── ingest.py                 downloads the dataset into data/raw/
 ├── notebooks/
 │   └── 01_eda.ipynb              exploratory analysis
 ├── .gitignore

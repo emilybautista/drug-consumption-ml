@@ -11,6 +11,7 @@ from sklearn.tree import DecisionTreeClassifier
 
 from drugml.ml.evaluate import (
     baseline_error,
+    confusion_counts,
     error_rate,
     flag_low_support,
     sensitivity_specificity,
@@ -287,6 +288,8 @@ def main() -> None:
         for name, train_c_hat, test_c_hat in predictions:
             sens, spec = sensitivity_specificity(y_test, test_c_hat)
             cv_sens, cv_spec = sensitivity_specificity(y, cv_c_hat[name])
+            tp, fn, tn, fp = confusion_counts(y_test, test_c_hat)
+            cv_tp, cv_fn, cv_tn, cv_fp = confusion_counts(y, cv_c_hat[name])
             models.append(
                 {
                     "model": name,
@@ -297,6 +300,14 @@ def main() -> None:
                     "cv_error": float(error_rate(y, cv_c_hat[name])),
                     "cv_sensitivity": float(cv_sens),
                     "cv_specificity": float(cv_spec),
+                    "test_tp": tp,
+                    "test_fn": fn,
+                    "test_tn": tn,
+                    "test_fp": fp,
+                    "cv_tp": cv_tp,
+                    "cv_fn": cv_fn,
+                    "cv_tn": cv_tn,
+                    "cv_fp": cv_fp,
                 }
             )
 

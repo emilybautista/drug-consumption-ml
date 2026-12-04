@@ -17,6 +17,7 @@ const pct = (value: number) => `${(value * 100).toFixed(1)}%`;
 export default function ModelPerformance() {
   const { data, isPending, isError, error } = useMetrics();
   const [selected, setSelected] = useState("cannabis");
+  const [selectedModel, setSelectedModel] = useState<string | null>(null);
 
   if (isPending) return <p className="status">Loading model results…</p>;
   if (isError) {
@@ -28,23 +29,25 @@ export default function ModelPerformance() {
   const baseline = substance.cvBaselineError;
   const models = [...substance.models].sort((a, b) => a.cvError - b.cvError);
   const chartRows = [
-  ...models.map((m) => ({
-    name: m.model,
-    error: m.cvError,
-    kind: m.cvError < baseline ? "beats" : "misses",
-  })),
-  { name: "Baseline: always guess most common", error: baseline, kind: "baseline" },
-].sort((a, b) => a.error - b.error);
+    ...models.map((m) => ({
+      name: m.model,
+      error: m.cvError,
+      kind: m.cvError < baseline ? "beats" : "misses",
+    })),
+    { name: "Baseline: always guess most common", error: baseline, kind: "baseline" },
+  ].sort((a, b) => a.error - b.error);
 
+  const barColor = (kind: string) =>
+    kind === "baseline"
+      ? colors.accent
+      : kind === "beats"
+        ? colors.primary
+        : colors.textMuted;
 
-const barColor = (kind: string) =>
-  kind === "baseline"
-    ? colors.accent
-    : kind === "beats"
-      ? colors.primary
-      : colors.textMuted;
-
-
+  // Confusion matrix: defaults to the model with the lowest CV error
+  const matrixModel = models.find((m) => m.model === selectedModel) ?? models[0];
+  const { cvTp: tp, cvFn: fn, cvTn: tn, cvFp: fp } = matrixModel;
+  const total = tp + fn + tn + fp;
 
   return (
     <section>
@@ -90,10 +93,7 @@ const barColor = (kind: string) =>
             />
             <Bar dataKey="error" name="error">
               {chartRows.map((row) => (
-                <Cell
-                  key={row.name}
-                  fill={barColor(row.kind)}
-                />
+                <Cell key={row.name} fill={barColor(row.kind)} />
               ))}
             </Bar>
           </BarChart>
@@ -103,8 +103,8 @@ const barColor = (kind: string) =>
       <div className="card">
         <h2>Sensitivity and specificity</h2>
         <p className="caption">
-          Sensitivity: share of actual users predicted correctly.  
-          Specifity: the same for non-users.
+          Sensitivity: share of actual users predicted correctly. Specificity: the
+          same for non-users.
         </p>
         <table>
           <thead>
@@ -128,8 +128,56 @@ const barColor = (kind: string) =>
         </table>
       </div>
 
+      <div className="card">
+        <h2>Actual vs. predicted for {substance.label}</h2>
+        <p className="caption">
+          Confusion matrix from cross-validation: each of the {total.toLocaleString()}{" "}
+          respondents is predicted by a model that never saw them.
+        </p>
+        <label className="field">
+          Model
+          <select
+            value={matrixModel.model}
+            onChange={(event) => setSelectedModel(event.target.value)}
+          >
+            {models.map((m) => (
+              <option key={m.model} value={m.model}>
+                {m.model}
+              </option>
+            ))}
+          </select>
+        </label>
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Predicted non-user</th>
+              <th>Predicted user</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Actual non-user</th>
+              <td>{tn.toLocaleString()} (correct)</td>
+              <td>{fp.toLocaleString()} (false alarm)</td>
+            </tr>
+            <tr>
+              <th scope="row">Actual user</th>
+              <td>{fn.toLocaleString()} (missed)</td>
+              <td>{tp.toLocaleString()} (correct)</td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="caption">
+          Sensitivity = {tp.toLocaleString()} / {(tp + fn).toLocaleString()} ={" "}
+          {pct(matrixModel.cvSensitivity)}. Specificity = {tn.toLocaleString()} /{" "}
+          {(tn + fp).toLocaleString()} = {pct(matrixModel.cvSpecificity)}.
+        </p>
+      </div>
+
       <p className="caption">
-        Shorter is better.  Blue bars beat the gold baseline, which always guesses the most common answer ({pct(baseline)} error). Gray bars don't.
+        Shorter is better. Blue bars beat the gold baseline, which always guesses the
+        most common answer ({pct(baseline)} error). Gray bars don't.
       </p>
     </section>
   );

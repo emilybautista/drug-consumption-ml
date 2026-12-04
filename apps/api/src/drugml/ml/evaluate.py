@@ -83,3 +83,15 @@ def flag_low_support(y_true, minimum=5):
     count_1 = np.sum(y_true == 1)
 
     return bool(count_0 < minimum or count_1 < minimum)
+
+def confusion_counts(y_true, y_pred):
+    """Return the confusion matrix counts as plain ints: tp, fn, tn, fp."""
+    y_true = np.asarray(y_true)
+    y_pred = np.asarray(y_pred)
+
+    tp = int(np.sum((y_true == 1) & (y_pred == 1)))
+    fn = int(np.sum((y_true == 1) & (y_pred == 0)))
+    tn = int(np.sum((y_true == 0) & (y_pred == 0)))
+    fp = int(np.sum((y_true == 0) & (y_pred == 1)))
+
+    return tp, fn, tn, fp

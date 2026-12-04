@@ -94,6 +94,22 @@ export interface components {
             cvSensitivity: number;
             /** Cvspecificity */
             cvSpecificity: number;
+            /** Testtp */
+            testTp: number;
+            /** Testfn */
+            testFn: number;
+            /** Testtn */
+            testTn: number;
+            /** Testfp */
+            testFp: number;
+            /** Cvtp */
+            cvTp: number;
+            /** Cvfn */
+            cvFn: number;
+            /** Cvtn */
+            cvTn: number;
+            /** Cvfp */
+            cvFp: number;
         };
         /**
          * ProfilesResponse
